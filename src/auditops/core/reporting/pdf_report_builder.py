@@ -55,7 +55,7 @@ class PDFReportBuilder:
 
 
     def build(self, audit, filename, summary_mode=False, hide_test_tables=False,
-    hide_sample_tables=False):
+    hide_sample_tables=False, hide_framework_refs=False):
         """Generate a PDF audit report."""
 
         tests = sorted(
@@ -228,7 +228,7 @@ class PDFReportBuilder:
             style=TABLE_STYLE_HIGHLIGHT_ROW,
         )
 
-    def _render_test_details_table(self, test):
+    def _render_test_details_table(self, test, hide_framework_refs = False):
         test_procedures = []
         procedure_number = 0
 
@@ -262,7 +262,14 @@ class PDFReportBuilder:
                 for item in test.test_attributes
             ]
             # Add test attributes only when populated.
-            table_data.insert(4, [self._label("Test Attributes"), test_attributes])
+            table_data.insert(-2, [self._label("Test Attributes"), test_attributes])
+
+        if not hide_framework_refs and test.framework_refs:
+            framework_refs = [
+                self._value(f"• {item}", LIST_STYLE)
+                for item in test.framework_refs
+            ]
+            table_data.insert(-2, [self._label("Framework References"), framework_refs])
 
         # Add row to summary table if test failed and comments is populated.
         if not test.is_passing and test.comments:
