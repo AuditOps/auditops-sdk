@@ -30,17 +30,19 @@ def test_fail_no_cloudtrail_trails(tester):
 
     assert result.is_passing is False
     assert result.comments == (
-        "Exceptions Noted. No multi-region CloudTrail trail with active logging was found."
+        "Exceptions Noted. No multi-region CloudTrail trail with logging enabled "
+        "and log file validation configured was found."
     )
 
 
-def test_pass_multi_region_trail_with_logging(tester):
+def test_pass_multi_region_trail_with_logging_and_validation(tester):
     example_evidence = {
         "cloudtrail/trails.json": {
             "trailList": [
                 {
                     "Name": "organization-trail",
                     "IsMultiRegionTrail": True,
+                    "LogFileValidationEnabled": True,
                 }
             ]
         },
@@ -65,6 +67,7 @@ def test_fail_multi_region_trail_without_logging(tester):
                 {
                     "Name": "organization-trail",
                     "IsMultiRegionTrail": True,
+                    "LogFileValidationEnabled": True,
                 }
             ]
         },
@@ -79,8 +82,36 @@ def test_fail_multi_region_trail_without_logging(tester):
 
     assert result.is_passing is False
     assert result.comments == (
-        "Exceptions Noted. No multi-region CloudTrail trail "
-        "with active logging was found."
+        "Exceptions Noted. No multi-region CloudTrail trail with logging enabled "
+        "and log file validation configured was found."
+    )
+    assert result.samples == []
+
+
+def test_fail_multi_region_trail_without_log_file_validation(tester):
+    example_evidence = {
+        "cloudtrail/trails.json": {
+            "trailList": [
+                {
+                    "Name": "organization-trail",
+                    "IsMultiRegionTrail": True,
+                    "LogFileValidationEnabled": False,
+                }
+            ]
+        },
+        "cloudtrail/trails/organization-trail/trail_status.json": {
+            "IsLogging": True,
+        },
+    }
+
+    load_evidence(tester, example_evidence)
+
+    result = check_cloudtrail_multi_region(tester)
+
+    assert result.is_passing is False
+    assert result.comments == (
+        "Exceptions Noted. No multi-region CloudTrail trail with logging enabled "
+        "and log file validation configured was found."
     )
     assert result.samples == []
 
@@ -92,10 +123,12 @@ def test_fail_only_single_region_trails(tester):
                 {
                     "Name": "regional-trail-1",
                     "IsMultiRegionTrail": False,
+                    "LogFileValidationEnabled": True,
                 },
                 {
                     "Name": "regional-trail-2",
                     "IsMultiRegionTrail": False,
+                    "LogFileValidationEnabled": True,
                 },
             ]
         },
@@ -107,8 +140,8 @@ def test_fail_only_single_region_trails(tester):
 
     assert result.is_passing is False
     assert result.comments == (
-        "Exceptions Noted. No multi-region CloudTrail trail "
-        "with active logging was found."
+        "Exceptions Noted. No multi-region CloudTrail trail with logging enabled "
+        "and log file validation configured was found."
     )
     assert result.samples == []
 
@@ -120,14 +153,17 @@ def test_pass_when_one_of_multiple_trails_is_valid(tester):
                 {
                     "Name": "regional-trail",
                     "IsMultiRegionTrail": False,
+                    "LogFileValidationEnabled": True,
                 },
                 {
                     "Name": "inactive-multi-region-trail",
                     "IsMultiRegionTrail": True,
+                    "LogFileValidationEnabled": True,
                 },
                 {
                     "Name": "active-multi-region-trail",
                     "IsMultiRegionTrail": True,
+                    "LogFileValidationEnabled": True,
                 },
             ]
         },
@@ -155,10 +191,12 @@ def test_fail_multiple_multi_region_trails_without_logging(tester):
                 {
                     "Name": "trail-one",
                     "IsMultiRegionTrail": True,
+                    "LogFileValidationEnabled": True,
                 },
                 {
                     "Name": "trail-two",
                     "IsMultiRegionTrail": True,
+                    "LogFileValidationEnabled": True,
                 },
             ]
         },
@@ -176,7 +214,7 @@ def test_fail_multiple_multi_region_trails_without_logging(tester):
 
     assert result.is_passing is False
     assert result.comments == (
-        "Exceptions Noted. No multi-region CloudTrail trail "
-        "with active logging was found."
+        "Exceptions Noted. No multi-region CloudTrail trail with logging enabled "
+        "and log file validation configured was found."
     )
     assert result.samples == []
