@@ -15,13 +15,18 @@ def check_lambda_tags(tester):
         ),
         "risk_rating": 0,
         "test_procedures": [
-            "For each in-scope region, obtained the list of Lambda functions by calling list_functions() boto3 command.",
-            "Saved the list of functions in the audit evidence folder (lambda/[region_name]/functions.json).",
-            "For each function, obtained its tags using list_tags() boto3 command.",
-            "Saved the tags for each function in the audit evidence folder (lambda/[region_name]/functions/[function_name]/tags.json).",
-            f"Inspected each Lambda function to determine if the following tag keys exist and have non-empty values: {required_tags}"
+            "Performed the following for each in-scope region:",
+            "- Obtained a list of Lambda functions by calling the [list_functions()](https://boto3.amazonaws.com/v1/documentation/api/latest/reference/services/lambda/client/list_functions.html) Boto3 method.",
+            "- Saved the list of Lambda functions: lambda/[region_name]/functions.json.",
+            "- Obtained the tags for each Lambda function by calling the [list_tags()](https://boto3.amazonaws.com/v1/documentation/api/latest/reference/services/lambda/client/list_tags.html) Boto3 method.",
+            "- Saved the tags for each Lambda function: lambda/[region_name]/functions/[function_name]/tags.json.",
+            f"- Inspected the tags for each Lambda function to determine whether the following required tag keys existed and contained non-empty values: {required_tags}."
         ],
         "test_attributes": [],
+        "framework_refs": [
+            "FedRamp (KSI-PIY-GIV)",
+            "ACQ (B17)"
+        ],
         "table_headers": ["Region", "Function Name", "Result", "Comments"],
     }
 

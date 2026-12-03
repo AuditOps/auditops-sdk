@@ -8,13 +8,16 @@ def check_ebs_default_encryption(tester):
         "test_description": "EBS volumes must have default encryption enabled in each region.",
         "risk_rating": 2,
         "test_procedures": [
-            "For each in-scope region, obtained the EBS default encryption settings by calling get_ebs_encryption_by_default() boto3 command.",
-            "For each in-scope region, saved the EBS default encryption settings: ec2/[region_name]/default_ebs_encryption.json.",
-            "Inspected the configuration for each region to determine if 'EbsEncryptionByDefault' is set to True."
-
+            "Performed the following steps for each in-scope region:",
+            "- Obtained the EBS default encryption settings by calling the [get_ebs_encryption_by_default()](https://boto3.amazonaws.com/v1/documentation/api/latest/reference/services/ec2/client/get_ebs_encryption_by_default.html) Boto3 method.",
+            "- Saved the EBS default encryption settings: ec2/[region_name]/ebs_encryption_by_default.json.",
+            "- Inspected the EBS default encryption settings to determine whether the `EbsEncryptionByDefault` property was set to `true`."
         ],
         "test_attributes": [],
         "table_headers": ["Region", "Result", "Comments"],
+        "framework_refs": [
+            "ACQ-B16"
+        ],        
     }
 
     test = create_test(tester, metadata)

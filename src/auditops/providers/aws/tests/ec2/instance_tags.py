@@ -15,11 +15,16 @@ def check_ec2_instance_tags(tester):
         ),
         "risk_rating": 0,
         "test_procedures": [
-            "For each in-scope region, obtained the list of EC2 instances by calling describe_instances() boto3 command.",
-            "For each in-scope AWS region, saved the list of EC2 instances: ec2/[region_name]/instances.json",
-            f"For each EC2 instance, reviewed the 'Tags' to determine if the following tag keys exist and have non-empty values: {required_tags}"
+            "Performed the following for each in-scope region:",
+            "- Obtained a list of EC2 instances by calling the [describe_instances()](https://docs.aws.amazon.com/boto3/latest/reference/services/ec2/client/describe_instances.html) Boto3 method.",
+            "- Saved the list of EC2 instances: ec2/[region_name]/instances.json.",
+            f"- Inspected the `Tags` property for each EC2 instance to determine whether the following required tag keys existed and contained non-empty values: {required_tags}."
         ],
         "test_attributes": [],
+        "framework_refs": [
+            "FedRamp (KSI-PIY-GIV)",
+            "ACQ-B17"
+        ],
         "table_headers": ["Region", "Instance ID", "Result", "Comments"],
     }
 
