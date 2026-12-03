@@ -8,12 +8,16 @@ def check_ebs_volume_encryption(tester):
         "test_description": "EBS volumes are encrypted at rest.",
         "risk_rating": 2,
         "test_procedures": [
-            "For each in-scope region, obtained a list of EBS volumes by calling describe_volumes() boto3 command.",
-            "For each in-scope region, saved the list of EBS volumes: ec2/[region_name]/volumes.json.",
-            "For each EBS volume, inspected the 'Encrypted' attribute to determine it is set to 'true'."
+            "Performed the following for each in-scope region:",
+            "- Obtained a list of EBS volumes by calling the [describe_volumes()](https://boto3.amazonaws.com/v1/documentation/api/latest/reference/services/ec2/client/describe_volumes.html) Boto3 method.",
+            "- Saved the list of EBS volumes: ec2/[region_name]/volumes.json.",
+            "- Inspected the `Encrypted` property of each EBS volume to determine whether it was set to `true`."
         ],
         "test_attributes": [],
         "table_headers": ["Region", "Volume ID", "Result", "Comments"],
+        "framework_refs": [
+            "ACQ-B16"
+        ],
     }
 
     test = create_test(tester, metadata)

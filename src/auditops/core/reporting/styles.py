@@ -10,13 +10,13 @@ BASE_STYLES = getSampleStyleSheet()
 LABEL_STYLE = ParagraphStyle(
     name="Label",
     fontName="Helvetica-Bold",
-    fontSize=9,
+    fontSize=10,
 )
 
 VALUE_STYLE = ParagraphStyle(
     name="Value",
     fontName="Helvetica",
-    fontSize=9,
+    fontSize=10,
 )
 
 LARGE_VALUE_STYLE = ParagraphStyle(

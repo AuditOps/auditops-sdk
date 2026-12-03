@@ -101,10 +101,10 @@ class Audit:
             "test_results": [t.to_dict(summary_mode=self.summary_mode) for t in self.test_results]
         }
     
-    def run(self, collector, tester, min_risk_rating: int | None = 0, hide_test_tables=False):        
+    def run(self, collector, tester, min_risk_rating: int | None = 0, hide_test_tables=False, hide_sample_tables=False):        
         self.collect_evidence(collector)
         self.perform_testing(tester, min_risk_rating)
-        self.save_reports(hide_test_tables)
+        self.save_reports(hide_test_tables=hide_test_tables, hide_sample_tables=hide_sample_tables)
 
     def collect_evidence(self, collector):
         audit_folder = self.reader.root_dir / self.audit_folder
@@ -255,6 +255,7 @@ class Test:
     # Rating Matrix: 0 - Informational, 1 - Low, 2 - Medium, 3 - High.
     risk_rating: int
     table_headers: Optional[List[str]] = None
+    framework_refs: List[str] = field(default_factory=list)    
     samples: List["Sample"] = field(default_factory=list)
     # NOTE: Default is "True" until there is a failing sample or other logic determines the test has failed.
     is_passing: bool = True
@@ -285,6 +286,7 @@ class Test:
             "comments": self.comments,
             "test_procedures": self.test_procedures,
             "test_attributes": self.test_attributes,
+            "framework_refs": self.framework_refs,
             "remediation_url": self.remediation_url,
         }
         # Include samples, if present.

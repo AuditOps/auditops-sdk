@@ -1,7 +1,7 @@
 from auditops.core.models import Test, Sample
 from auditops.core.exclusions import ExclusionManager
 from .tests.orgs import (check_orgs_mfa_settings, check_orgs_members_create_public_repos,
-check_orgs_members_create_public_pages)
+check_orgs_members_create_public_pages, check_orgs_repo_deletion)
 from .tests.repos import (check_repos_visibility, check_branch_protection_rules, 
 check_branch_protection_admins, check_required_status_checks)
 
@@ -17,6 +17,7 @@ class GitHubTester:
         check_orgs_mfa_settings,
         check_orgs_members_create_public_repos,
         check_orgs_members_create_public_pages,
+        check_orgs_repo_deletion,
 
         # Repos
         check_repos_visibility,
