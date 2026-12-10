@@ -8,12 +8,14 @@ def check_rds_public_access(tester):
         "test_description": "RDS instances are configured to block public access.",
         "risk_rating": 3,
         "test_procedures": [
-            "For each in-scope region, obtained a list of RDS instances by calling the describe_db_instances() boto3 command.",
-            "For each in-scope region, saved the list of RDS instances: rds/[region_name]/db_instances.json.",
-            "For each RDS instance, inspected the 'PubliclyAccessible' setting to determine if it was set to 'false'."
+            "Performed the following for each in-scope region:"
+            "- Obtained a list of RDS instances by calling the [describe_db_instances()](https://docs.aws.amazon.com/boto3/latest/reference/services/rds/client/describe_db_instances.html) Boto3 method.",
+            "- Saved the list of RDS instances: rds/[region_name]/db_instances.json.",
+            "- Inspected the `PubliclyAccessible` property for each RDS instance to determine if it was set to `false`."
         ],
         "test_attributes": [],
         "table_headers": ["Region", "DB Instance", "Result", "Comments"],
+        "remediation_url": "https://github.com/ajdehn/AWS-Audit-Playbook/tree/main/test_library/aws/aws-rds-002#remediation-guidance"
     }
 
     test = create_test(tester, metadata)

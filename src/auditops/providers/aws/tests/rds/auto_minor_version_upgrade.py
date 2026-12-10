@@ -8,12 +8,14 @@ def check_rds_auto_minor_version_upgrade(tester):
         "test_description": "RDS instances have automatic minor version upgrades enabled.",
         "risk_rating": 1,
         "test_procedures": [
-            "For each in-scope region, obtained a list of DB instances by calling the describe_db_instances() boto3 command.",
-            "For each in-scope region, saved the list of RDS instances: rds/[region_name]/db_instances.json.",
-            "For each RDS instance, inspected the 'AutoMinorVersionUpgrade' setting to determine if it was set to 'true'."
+            "Performed the following for each in-scope region:"
+            "- Obtained a list of RDS instances by calling the [describe_db_instances()](https://docs.aws.amazon.com/boto3/latest/reference/services/rds/client/describe_db_instances.html) Boto3 method.",
+            "- Saved the list of RDS instances: rds/[region_name]/db_instances.json.",
+            "- Inspected the `AutoMinorVersionUpgrade` property for each RDS instance to determine if it was set to `true`."
         ],
         "test_attributes": [],
         "table_headers": ["Region", "DB Instance", "Result", "Comments"],
+        "remediation_url": "https://github.com/ajdehn/AWS-Audit-Playbook/tree/main/test_library/aws/aws-rds-004#remediation-guidance"        
     }
 
     test = create_test(tester, metadata)
