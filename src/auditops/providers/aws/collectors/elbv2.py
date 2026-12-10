@@ -5,12 +5,15 @@ def collect_elbv2_evidence(collector):
             "elbv2",
             region_name=region,
         )
+        collect_elbv2_load_balancers(collector, elbv2_client, region)
 
-        collector.collect(
-            evidence_path=f"elbv2/{region}/load_balancers.json",
-            client=elbv2_client,
-            paginator_params={
-                "method_name": "describe_load_balancers",
-                "pagination_key": "LoadBalancers",
-            },
-        )
+
+def collect_elbv2_load_balancers(collector, elbv2_client, region):
+    collector.collect(
+        evidence_path=f"elbv2/{region}/load_balancers.json",
+        client=elbv2_client,
+        paginator_params={
+            "method_name": "describe_load_balancers",
+            "pagination_key": "LoadBalancers",
+        },
+    )
