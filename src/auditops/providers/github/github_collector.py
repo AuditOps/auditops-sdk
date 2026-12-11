@@ -1,5 +1,6 @@
 import requests
 from datetime import datetime, timedelta, timezone
+from .github_config import GitHubConfig
 
 class GitHubCollector:
     def __init__(self, token, org_name):
@@ -15,11 +16,13 @@ class GitHubCollector:
         self.audit_folder = None
         self.writer = None
         self.reader = None
+        self.config = None
 
     def gather_evidence(self, audit):
         self.audit_folder = audit.audit_folder
         self.writer = audit.writer
         self.reader = audit.reader
+        self.config = audit.config or GitHubConfig()
 
         # NOTE: Consider moving this to multiple collector files (similar to AWS) as this gets more complex.
         self._collect_org_settings()
@@ -76,9 +79,16 @@ class GitHubCollector:
             f"https://api.github.com/orgs/{self.org_name}/repos", paginate=True
         )
 
+        out_of_scope_repos_set = self.config.out_of_scope_repos_set
+
         for repo in repos:
             repo_name = repo["name"]
             default_branch = repo["default_branch"]
+
+
+            if repo_name in out_of_scope_repos_set:
+                # NOTE: Skips evidence collection for out of scope repos.           
+                continue         
 
             if repo["archived"]:
                 # Archived repository, no additional collection required.
