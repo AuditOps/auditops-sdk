@@ -1,7 +1,9 @@
 import pytest
-from auditops.providers.github import GitHubTester
+from auditops.providers.github import GitHubTester, GitHubConfig
 
 
 @pytest.fixture
 def tester():
-    return GitHubTester()
+    tester = GitHubTester()
+    tester.config = GitHubConfig()
+    return tester

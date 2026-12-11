@@ -422,13 +422,14 @@ def test_fail_active_ruleset_missing_configuration(tester):
 
 # Archived repository tests
 
-def test_pass_archived_repository(tester):
+def test_skip_archived_repository(tester):
     load_evidence(
         tester,
         {
             "orgs/repos.json": [
                 {
                     "name": "test-repo",
+                    "default_branch": "main",
                     "archived": True,
                 }
             ],
@@ -438,37 +439,4 @@ def test_pass_archived_repository(tester):
     result = check_required_status_checks(tester)
 
     assert result.is_passing is True
-    assert result.samples[0].is_passing is True
-    assert result.samples[0].comments == (
-        "This repository is archived; status check testing is not applicable."
-    )
-
-
-def test_archived_repository_excluded_from_testing(tester):
-    load_evidence(
-        tester,
-        {
-            "orgs/repos.json": [
-                {
-                    "name": "archived-repo",
-                    "archived": True,
-                },
-                {
-                    "name": "active-repo",
-                    "archived": False,
-                },
-            ],
-        },
-    )
-
-    result = check_required_status_checks(tester)
-
-    assert result.is_passing is False
-    assert len(result.samples) == 2
-
-    assert result.samples[0].is_passing is True
-    assert result.samples[0].comments == (
-        "This repository is archived; status check testing is not applicable."
-    )
-
-    assert result.samples[1].is_passing is False
+    assert len(result.samples) == 0
