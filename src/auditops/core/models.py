@@ -67,6 +67,8 @@ class Audit:
     # Execution
     summary_mode: bool = False              # Anonymizes sample data when set to true.
     audit_folder: str | None = None         # Will be under the "tmp" folder (ex. "aws/us_prod"). Contains two subfolders: "audit_evidence" and "reports"
+    
+    # TODO: Consider removing the 'delete_cached_evidence' property and replace with a variable in the collect_evidence method.
     delete_cached_evidence: bool = True     # Deletes previously gathered evidence (set to "False" when troubleshooting)
 
     # Results
@@ -101,8 +103,10 @@ class Audit:
             "test_results": [t.to_dict(summary_mode=self.summary_mode) for t in self.test_results]
         }
     
-    def run(self, collector, tester, min_risk_rating: int | None = 0, hide_test_tables=False, hide_sample_tables=False):        
-        self.collect_evidence(collector)
+    def run(self, collector, tester, min_risk_rating: int | None = 0, hide_test_tables=False, hide_sample_tables=False,
+    skip_evidence_collection=False):
+        if not skip_evidence_collection:      
+            self.collect_evidence(collector)
         self.perform_testing(tester, min_risk_rating)
         self.save_reports(hide_test_tables=hide_test_tables, hide_sample_tables=hide_sample_tables)
 
