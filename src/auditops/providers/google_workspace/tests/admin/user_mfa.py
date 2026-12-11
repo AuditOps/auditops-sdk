@@ -12,13 +12,12 @@ def check_user_mfa(tester):
         "risk_rating": 3,
         "table_headers": ["User Name", "Result", "Comments"],
         "test_procedures": [
-            "Obtained a list of Google users by calling the users.list method.",
+            "Obtained a list of Google users by calling the [users.list](https://developers.google.com/workspace/admin/directory/reference/rest/v1/users/list) method.",
             "Saved the list of users: admin/users.json.",
-            "For each user, verified the following attributes", 
+            "For each user, inspected the `isEnrolledIn2Sv` property to determine if it was set to `true`.", 
         ],
         "test_attributes": [
-            f"The user is at least {mfa_grace_period} days old. See 'creationTime' in users.json.",
-            "User is enrolled in two-step verification ('isEnrolledIn2Sv': true)"
+            f"NOTE: The user must be at least {mfa_grace_period} days old. See 'creationTime' in users.json."
         ]
     }
 
