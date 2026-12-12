@@ -8,12 +8,16 @@ def check_rds_deletion_protection(tester):
         "test_description": "RDS instances have deletion protection enabled at the cluster or instance level.",
         "risk_rating": 2,
         "test_procedures": [
-            "For each in-scope region, obtained a list of RDS instances and RDS clusters using describe_db_instances() and describe_db_clusters() boto3 commands.",
-            "Saved the list of RDS instances: rds/[region_name]/db_instances.json and DB clusters: rds/[region_name]/db_clusters.json.",
-            "Inspected each RDS instance to determine if 'DeletionProtection' was set to 'true' at the instance or cluster level."
+            "Performed the following for each in-scope region:"
+            "- Obtained a list of RDS instances by calling the [describe_db_instances()](https://docs.aws.amazon.com/boto3/latest/reference/services/rds/client/describe_db_instances.html) Boto3 method.",
+            "- Saved the list of RDS instances: rds/[region_name]/db_instances.json.",
+            "- Obtained a list of RDS clusters by calling the [describe_db_clusters()](https://docs.aws.amazon.com/boto3/latest/reference/services/rds/client/describe_db_clusters.html) Boto3 method.",
+            "- Saved the list of RDS clusters: rds/[region_name]/db_clusters.json.",            
+            f"Inspected the `DeletionProtection` property for each RDS instance to determine if it was set to `true` at the instance or cluster level."
         ],
         "test_attributes": [],
         "table_headers": ["Region", "DB Instance", "Result", "Comments"],
+        "remediation_url": "https://github.com/ajdehn/AWS-Audit-Playbook/tree/main/test_library/aws/aws-rds-005#remediation-guidance"
     }
 
     test = create_test(tester, metadata)

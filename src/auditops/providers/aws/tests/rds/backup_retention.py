@@ -10,12 +10,14 @@ def check_rds_backup_retention(tester):
         "test_description": f"RDS backups are retained for at least {required_retention_days} days.",
         "risk_rating": 1,
         "test_procedures": [
-            "For each in-scope region, obtained a list of RDS instances by calling the describe_db_instances() boto3 command.",
-            "For each in-scope region, saved the list of RDS instances: rds/[region_name]/db_instances.json.",
-            f"For each RDS instance, inspected the `BackupRetentionPeriod` to determine if it is greater than or equal to {required_retention_days} days."
+            "Performed the following for each in-scope region:"
+            "- Obtained a list of RDS instances by calling the [describe_db_instances()](https://docs.aws.amazon.com/boto3/latest/reference/services/rds/client/describe_db_instances.html) Boto3 method.",
+            "- Saved the list of RDS instances: rds/[region_name]/db_instances.json.",
+            f"Inspected the `BackupRetentionPeriod` for each RDS instance to determine if it was greater than or equal to {required_retention_days} days."
         ],
         "test_attributes": [],
         "table_headers": ["Region", "DB Instance", "Result", "Comments"],
+        "remediation_url": "https://github.com/ajdehn/AWS-Audit-Playbook/tree/main/test_library/aws/aws-rds-003#remediation-guidance"
     }
 
     test = create_test(tester, metadata)

@@ -16,6 +16,7 @@ from .tests.s3 import (check_s3_encryption, check_s3_public_access, check_s3_sec
 from .tests.inspector import (check_inspector_enabled, check_inspector_findings)
 # NOTE: Named this 'lmbda' to avoid conflicts with python 'lambda' functionality.
 from .tests.lmbda import (check_lambda_tags)
+from .tests.waf import (check_waf_associations)
 
 
 class AWSTester:
@@ -69,6 +70,9 @@ class AWSTester:
 
         # Lambda
         check_lambda_tags,
+
+        # WAFv2
+        check_waf_associations,
     ]
 
     def get_scope(self):

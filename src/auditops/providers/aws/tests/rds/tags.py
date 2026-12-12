@@ -15,12 +15,14 @@ def check_rds_tags(tester):
         ),
         "risk_rating": 0,
         "test_procedures": [
-            "For each in-scope region, obtained a list of RDS instances by calling describe_db_instances() boto3 command.",
-            "For each in-scope region, saved the list of RDS instances: rds/[region_name]/db_instances.json.",
-            f"For each RDS instance, reviewed the `TagList` to determine if the following tag keys exist and have non-empty values: {required_tags}"
+            "Performed the following for each in-scope region:"
+            "- Obtained a list of RDS instances by calling the [describe_db_instances()](https://docs.aws.amazon.com/boto3/latest/reference/services/rds/client/describe_db_instances.html) Boto3 method.",
+            "- Saved the list of RDS instances: rds/[region_name]/db_instances.json.",
+            f"- Inspected the `TagList` property for each RDS instance to determine if the following tag keys exist and have non-empty values: {required_tags}"
         ],
         "test_attributes": [],
         "table_headers": ["Region", "DB Instance", "Result", "Comments"],
+        "remediation_url": "https://github.com/ajdehn/AWS-Audit-Playbook/tree/main/test_library/aws/aws-rds-006#remediation-guidance"
     }
 
     test = create_test(tester, metadata)

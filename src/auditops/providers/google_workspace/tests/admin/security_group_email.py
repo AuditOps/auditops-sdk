@@ -20,13 +20,14 @@ def check_security_email(tester):
         "risk_rating": 3,
         "table_headers": ["Group Name", "Result", "Comments"],
         "test_procedures": [
-            "Obtained a list of Google Groups by calling the groups.list method.",
+            "Obtained a list of Google Groups by calling the [groups.list](https://developers.google.com/workspace/admin/directory/reference/rest/v1/groups/list) method.",
             "Saved the list of groups: admin/groups.json.",
-            "For each Google Group, obtained the group members by calling the members.list method.",
-            "Saved the group members: admin/groups/[GROUP_ID]/members.json.",
-            "Obtained the Google Group settings by calling the Groups Settings API.",
-            "Saved the group settings under admin/groups/[GROUP_ID]/settings.json.",
-            "For each required Google Group, verified the attributes defined below were in place.",
+            "Performed the following for each Google Group:",
+            "- Obtained the group members by calling the [members.list](https://developers.google.com/workspace/admin/directory/reference/rest/v1/members/list) method.",
+            "- Saved the group members: admin/groups/[GROUP_ID]/members.json.",
+            "- Obtained the group settings by calling the [Groups Settings API](https://developers.google.com/workspace/admin/groups-settings/manage).",
+            "- Saved the group settings under admin/groups/[GROUP_ID]/settings.json.",
+            "For each required Google Group, checked the attributes below to determine if the following attributes were in place.",
         ],
         "test_attributes": [
             f"The following email addresses are associated with Google Groups: "

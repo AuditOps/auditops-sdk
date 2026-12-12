@@ -2,7 +2,7 @@ from botocore.exceptions import ClientError
 from .collectors import (collect_account_identity, collect_iam_evidence,
     collect_s3_evidence, collect_lambda_evidence, collect_ec2_ebs_evidence,
     collect_rds_evidence, collect_cloudtrail_evidence, collect_elbv2_evidence,
-    collect_wafv2_evidence, collect_apigateway_evidence, collect_guardduty_evidence,
+    collect_waf_evidence, collect_apigateway_evidence, collect_guardduty_evidence,
     collect_inspector_evidence)
 from pathlib import Path
 import logging
@@ -33,7 +33,7 @@ class AWSCollector:
         collect_cloudtrail_evidence(self)
         collect_elbv2_evidence(self)
         collect_apigateway_evidence(self)
-        collect_wafv2_evidence(self)
+        collect_waf_evidence(self)
         collect_guardduty_evidence(self)
         collect_inspector_evidence(self)
 

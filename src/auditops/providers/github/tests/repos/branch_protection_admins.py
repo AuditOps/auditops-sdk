@@ -19,7 +19,7 @@ def check_branch_protection_admins(tester):
             "[List organization repositories](https://docs.github.com/en/rest/repos/repos#list-organization-repositories) GitHub endpoint.",
             "Saved the list of repositories: orgs/repos.json.",
             "For each repository, performed the following steps:",
-            "- Checked if the repository was archived. Archived repositories were excluded from branch protection testing because they are not actively maintained.",
+            "- Checked if the repository was archived. Archived repositories are not actively maintained and thus are excluded from testing.",
             "- Obtained the branch protection configuration for the repository's default branch by calling the "
             "[Get branch protection](https://docs.github.com/en/rest/branches/branch-protection#get-branch-protection) GitHub endpoint.",
             "- Saved the branch protection rules: repos/[REPO_NAME]/branch_protection_rules.json",
@@ -38,24 +38,25 @@ def check_branch_protection_admins(tester):
     test = create_test(tester, metadata)
 
     repos = tester.read("orgs/repos.json")
+    out_of_scope_repos_set = tester.config.out_of_scope_repos_set
 
     for repo in repos:
         repo_name = repo["name"]
         default_branch = repo["default_branch"]
 
+        if repo_name in out_of_scope_repos_set:
+            # NOTE: Skip testing out of scope repos (optional field declared in the config file)
+            continue
+
+        if repo["archived"]:
+            # NOTE: Skip archived repositories.
+            continue
+
         sample = Sample(
             sample_id={
                 "repo_name": repo_name,
             }
-        )
-
-        if repo["archived"]:
-            sample.is_passing = True
-            sample.comments = (
-                "This repository is archived; branch protection testing is not applicable."
-            )
-            test.samples.append(sample)
-            continue            
+        )       
 
         branch_protection = tester.read(
             f"repos/{repo_name}/branch_protection_rules.json",
