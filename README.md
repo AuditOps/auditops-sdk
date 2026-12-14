@@ -37,30 +37,30 @@ This project is maintained and published by [AuditOps.io](https://www.auditops.i
     * NOTE: Access keys can only be viewed once, at the time of creation.  They must be stored securely elsewhere for future use.
 7. Copy the code below and name the file *auditops_example.py*.
     ```
-   from auditops.core.models import Audit, AuditHelpers, ExclusionManager
-   from auditops.providers.aws import AWSCollector, AWSTester, AWSConfig
-   from auditops.core.utils import aws_create_session
-   
-   def main():
-      session = aws_create_session()
-      aws_config = AWSConfig(in_scope_regions=['us-east-1'])
-      helpers = AuditHelpers.create()
-   
-      audit = Audit(
-         helpers = helpers,
-         title = "AWS Audit Report",
-         config=aws_config,
-         auditor_name = "Peter Gibbons",
-         audit_folder = "aws",
-         delete_cached_evidence=True,
-         summary_mode=False,
-         exclusions=None
-      )
-   
-      audit.run(collector=AWSCollector(session), tester=AWSTester(), min_risk_rating=0)
-   
-   if __name__ == "__main__":
-      main()
+    from auditops.core.models import Audit, AuditHelpers
+    from auditops.providers.aws import AWSCollector, AWSTester, AWSConfig
+    from auditops.core.utils import aws_create_session
+
+    def main():
+        session = aws_create_session()
+        aws_config = AWSConfig(in_scope_regions=['us-east-1'])
+        helpers = AuditHelpers.create()
+        
+        audit = Audit(
+            helpers = helpers,
+            title = "AWS Audit Report",
+            audit_folder="aws",
+            config=aws_config,
+            auditor_name = "Pete Mitchell",
+            executive_summary="""
+            This is my first AuditOps scan! This report was generated using the
+            <link href="https://pypi.org/project/auditops/" color="blue"><u>AuditOps Python Library</u></link>.
+        )
+        
+        audit.run(collector=AWSCollector(session), tester=AWSTester())
+    
+    if __name__ == "__main__":
+        main()
     ```
 7. Run the code:
     ```

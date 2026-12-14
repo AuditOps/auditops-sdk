@@ -55,7 +55,7 @@ class PDFReportBuilder:
 
 
     def build(self, audit, filename, summary_mode=False, hide_test_tables=False,
-    hide_sample_tables=False, hide_framework_refs=False):
+    hide_sample_tables=False, hide_framework_refs=False, hide_comments=True):
         """Generate a PDF audit report."""
 
         tests = sorted(
@@ -114,6 +114,7 @@ class PDFReportBuilder:
                 tests,
                 test_anchors=test_anchors,
                 link_to_details=not hide_test_tables,
+                hide_comments=hide_comments
             )
         )
 
@@ -187,7 +188,8 @@ class PDFReportBuilder:
         ]
         return self._table(metadata, col_widths=[150, 200], style=TABLE_STYLE_HIGHLIGHT_COLUMN, h_align="CENTER")
 
-    def _render_test_summary_table(self, tests, test_anchors=None, link_to_details=True, hide_excluded_tests=True):
+    def _render_test_summary_table(self, tests, test_anchors=None, link_to_details=True, hide_excluded_tests=True,
+    hide_comments=False):
         """Create a summary of all test results."""
 
         rows = [[
@@ -216,7 +218,7 @@ class PDFReportBuilder:
                 self._value(test_desc_str),
                 self._value("Excluded") if test.is_excluded else self._status_paragraph(test.is_passing),
                 self._value(test.get_risk_rating_str()),
-                self._value(self._create_test_summary_formatted(test)),
+                self._value("") if hide_comments else self._value(test.comments),
             ]
 
             if not test.is_excluded or not hide_excluded_tests:
@@ -319,25 +321,6 @@ class PDFReportBuilder:
         col_width = table_width / len(table_data[0]) # divide evenly across columns
         col_widths = [col_width] * len(table_data[0])
         return self._table(table_data, col_widths=col_widths, style=TABLE_STYLE_HIGHLIGHT_ROW)
-    
-    def _create_test_summary_formatted(self, test):
-        test_summary = ""
-
-        if test.total_population == 0:
-            return test.comments if not test.is_passing else ""
-        else:
-            test_summary = ""
-            test_summary += f"- Population: {test.total_population}"
-            passing_pct = self._format_pct(test.num_passing, test.total_population)
-            test_summary += f"<br/>- Passing: {test.num_passing} ({passing_pct})"
-            if test.num_findings > 0:
-                failing_pct = self._format_pct(test.num_findings, test.total_population)
-                test_summary += f"<br/>- Failing: {test.num_findings} ({failing_pct})"
-            if test.num_exclusions > 0:
-                exclusion_pct = self._format_pct(test.num_exclusions, test.total_population)
-                test_summary += f"<br/>- Excluded: {test.num_exclusions} ({exclusion_pct})"
-            
-            return test_summary
     
     def _format_procedure(self, text):
         pattern = r"\[([^\]]+)\]\((https?://[^)]+)\)"
