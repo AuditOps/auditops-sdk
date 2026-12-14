@@ -114,10 +114,8 @@ def main():
         helpers=helpers,
         title="AWS Audit Report",
         config=aws_config,
-        auditor_name="Happy Gilmore",
-        audit_folder="aws",
-        delete_cached_evidence=True,
-        summary_mode=True,
+        auditor_name="Pete Mitchell",
+        audit_folder="aws"
     )
 
     audit.run(

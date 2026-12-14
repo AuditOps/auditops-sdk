@@ -1,33 +1,24 @@
 from pathlib import Path
-from zipfile import ZipFile, ZIP_DEFLATED
 import mimetypes
 import requests
 
-
 class Publisher:
-    """Uploads audit reports (JSON + PDF) or full audit package to a supported destination."""
+    """Uploads a specific file (JSON, PDF, or ZIP) to a supported destination."""
 
     VALID_DESTINATIONS = {"s3", "portal", "auditops"}
-    VALID_PACKAGES = {"full", "json", "pdf"}
+    VALID_EXTENSIONS = {".json", ".pdf", ".zip"}
 
-    def publish(self, audit, destination: str, package: str = "json", **kwargs):
+    def publish(self, audit, destination: str, file_name: str = "report.pdf", **kwargs):
         """
-        package options:
-            json    -> JSON report only (default)
-            full    -> Zip of report directory
-            pdf     -> PDF report only
-        
-        destination options:
-            s3          -> For audit package retention
-            auditops    -> For vendor due diligence and/or audit support requests
-            portal      -> Other web application (ex. auditor upload page)
-
-        kwargs:
-            Destination-specific upload parameters.
+        file_name options:
+            <name>.json -> JSON report (default: report.pdf)
+            <name>.pdf  -> PDF report
+            <name>.zip  -> Zip of the full audit folder (reports and evidence)
+        ...
         """
 
         destination = destination.lower()
-        package = package.lower()
+        extension = Path(file_name).suffix.lower()
 
         if destination not in self.VALID_DESTINATIONS:
             raise ValueError(
@@ -35,13 +26,13 @@ class Publisher:
                 f"Valid options: {', '.join(sorted(self.VALID_DESTINATIONS))}."
             )
 
-        if package not in self.VALID_PACKAGES:
+        if extension not in self.VALID_EXTENSIONS:
             raise ValueError(
-                f"Invalid package '{package}'. "
-                f"Valid options: {', '.join(sorted(self.VALID_PACKAGES))}."
+                f"Invalid file_name '{file_name}'. "
+                f"Must end in one of: {', '.join(sorted(self.VALID_EXTENSIONS))}."
             )
 
-        upload_file = self._get_upload_file(audit, package)
+        upload_file = self._get_upload_file(audit, file_name)
 
         if destination == "s3":
             self._upload_s3(upload_file, **kwargs)
@@ -63,34 +54,20 @@ class Publisher:
                 payload=payload
             )
 
-    def _get_upload_file(self, audit, package: str) -> Path:
+    def _get_upload_file(self, audit, file_name: str) -> Path:
         """Return the file that should be uploaded."""
 
-        if package == "json":
-            return audit.json_report_path
+        file_name = Path(file_name).name  # ignore any directory parts
 
-        if package == "pdf":
-            return audit.pdf_report_path
-
-        return self._build_zip(audit)
-
-    def _build_zip(self, audit) -> Path:
-        """Create a zip containing the entire directory (reports and evidence)."""
-
-        zip_path = audit.audit_folder_dir / f"{audit.report_name}.zip"
-
-        with ZipFile(zip_path, "w", ZIP_DEFLATED) as zip_file:
-            for file in audit.audit_folder_dir.rglob("*"):
-                if file == zip_path:
-                    continue
-
-                if file.is_file():
-                    zip_file.write(
-                        file,
-                        arcname=file.relative_to(audit.audit_folder_dir),
-                    )
-
-        return zip_path
+        if file_name.lower().endswith(".zip"):
+            upload_file = audit.audit_folder_dir / file_name
+        else:      
+            upload_file = audit.report_dir / file_name
+        
+        if not upload_file.exists():
+            raise FileNotFoundError(f"Upload file not found: {upload_file}")
+        
+        return upload_file
 
     def _upload_s3(self, file_path: Path, **kwargs):
         """

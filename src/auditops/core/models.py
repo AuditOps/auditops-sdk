@@ -49,35 +49,30 @@ class AuditHelpers:
 class Audit:
     # Required fields
     helpers: AuditHelpers
-    title: str
+    title: str                              # Title of the audit report (ex. "AWS Internal Audit Report")
+    # TODO: Make "audit_folder" an optional variable.
+    audit_folder: str                       # Defines evidence and report location (ex. "aws/us_prod"). Will be under the "tmp" folder. Contains two subfolders: "audit_evidence" and "reports"
 
     # Audit configuration
     config: object | None = None            # Defines key variables for audit testing (ex. minimum password length)
     exclusions: ExclusionManager = field(default_factory=ExclusionManager)
 
-    # Report metadata
+    # Audit metadata
     auditor_name: str | None = None
     company_name: str | None = None
-    report_name: str | None = None          # Defines the file name of the PDF and JSON report (ex. "aws_us_prod").
     executive_summary: str | None = None
     report_date: str = field(
         default_factory=lambda: datetime.now(timezone.utc).strftime("%Y-%m-%d")
     )
 
     # Execution
+    # TODO: Consider moving summary_mode to the JSON + PDF report build process.
     summary_mode: bool = False              # Anonymizes sample data when set to true.
-    audit_folder: str | None = None         # Will be under the "tmp" folder (ex. "aws/us_prod"). Contains two subfolders: "audit_evidence" and "reports"
-    
-    # TODO: Consider removing the 'delete_cached_evidence' property and replace with a variable in the collect_evidence method.
-    delete_cached_evidence: bool = True     # Deletes previously gathered evidence (set to "False" when troubleshooting)
 
     # Results
     scope: list[str] = field(default_factory=list)
     test_results: list[Test] = field(default_factory=list)
     additional_scoping_notes: list[str] = field(default_factory=list)   # Allows end users to add notes for each audit.
-
-    def __post_init__(self):
-        self.report_name = self.report_name or self.title
 
     def get_scope_formatted(self):
         html = []
@@ -94,6 +89,7 @@ class Audit:
         return html_output
 
     def to_dict(self):
+        # TODO: Add customization to JSON report (ex. hide_sample_tables).
         return {
             "metadata": {
                 "scope": self.scope,
@@ -104,16 +100,41 @@ class Audit:
         }
     
     def run(self, collector, tester, min_risk_rating: int | None = 0, hide_test_tables=False, hide_sample_tables=False,
-    skip_evidence_collection=False):
-        if not skip_evidence_collection:      
-            self.collect_evidence(collector)
-        self.perform_testing(tester, min_risk_rating)
-        self.save_reports(hide_test_tables=hide_test_tables, hide_sample_tables=hide_sample_tables)
+    skip_evidence_collection=False, use_cached_evidence = False, report_name="report", package_name="audit_package", 
+    save_audit_package=False, hide_comments=False):
 
-    def collect_evidence(self, collector):
+        if not skip_evidence_collection:      
+            self.collect_evidence(collector, use_cached_evidence=use_cached_evidence)
+
+        self.perform_testing(tester, min_risk_rating)
+        self.save_reports(
+            hide_test_tables=hide_test_tables,
+            hide_sample_tables=hide_sample_tables,
+            report_name=self._normalize_report_name(report_name),
+            hide_comments=hide_comments
+        )
+        if save_audit_package:
+            # NOTE: normalize_report_name is reused to drop .zip if it's used in the package name.
+            package_name=self._normalize_report_name(package_name)
+            self.save_audit_package(package_name)
+
+    def _normalize_report_name(self, name: str) -> str:
+        _KNOWN_EXTENSIONS = {".pdf", ".json", ".zip", ".html", ".csv", ".xlsx"}
+        original = name
+        path = Path(name.strip())
+        # Loop handles doubled-up mistakes like "report.json.zip"
+        while path.suffix.lower() in _KNOWN_EXTENSIONS:
+            path = path.with_suffix("")
+        if not path.name:
+            raise ValueError(f"Invalid report_name: {original!r}")
+        if str(path) != original:
+            logger.warning("report_name %r normalized to %r", original, str(path))
+        return str(path)
+
+    def collect_evidence(self, collector, use_cached_evidence=False):
         audit_folder = self.reader.root_dir / self.audit_folder
 
-        if self.delete_cached_evidence:
+        if not use_cached_evidence:
             # NOTE: Deleting the full audit folder (evidence + reports).
             # NOTE: Avoids confusion if the end user changes the report name.
             if audit_folder.exists():
@@ -126,11 +147,11 @@ class Audit:
                 except FileNotFoundError as e:
                     logger.error("Error: %s : %s" % (audit_folder, e.strerror))
                 
-                logger.info(f"Gathering evidence for: {self.report_name}")
+                logger.info(f"Gathering evidence for: {self.title}")
         elif audit_folder.exists():
             logger.info(f"Using cached evidence in: {audit_folder}")
         else:
-            logger.info(f"Gathering evidence for: {self.report_name}")
+            logger.info(f"Gathering evidence for: {self.title}")
         
         # NOTE: Creating folders is prioritized for demonstrations.
         self.report_dir.mkdir(parents=True, exist_ok=True)
@@ -139,7 +160,7 @@ class Audit:
         collector.gather_evidence(self)
 
     def perform_testing(self, tester, min_risk_rating: int | None = 0):
-        logger.info(f"Performing testing for: {self.report_name}")
+        logger.info(f"Performing testing for: {self.title}")
 
         all_tests = tester.run_tests(self)
         in_scope_tests = []
@@ -157,20 +178,52 @@ class Audit:
         
         self.scope.extend(self.additional_scoping_notes)
 
-    def save_reports(self, hide_test_tables=False, hide_sample_tables=False):
-        # Saves a JSON and PDF report to the "reports" folder.
+    def save_reports(self, hide_test_tables=False, hide_sample_tables=False, report_name="report",
+    save_json_report=True, save_pdf_report=True, save_audit_package=False, package_name="audit_package",
+    hide_comments=False):
+        logger.info(f"Saving reports for: {self.title}")
+
+        # Create reports folder (ex. "/audit_evidence/reports").
         self.report_dir.mkdir(parents=True, exist_ok=True)
 
-        with self.json_report_path.open("w", encoding="utf-8") as f:
-            json.dump(self.to_dict(), f, indent=4, default=str)
+        # Save JSON report
+        # TODO: Add customization to JSON report (ex. hide_test_tables).
+        if save_json_report:
+            with self.json_report_path(report_name=report_name).open("w", encoding="utf-8") as f:
+                json.dump(self.to_dict(), f, indent=4, default=str)
 
-        self.report_builder.build(
-            self,
-            str(self.pdf_report_path),
-            summary_mode=self.summary_mode,
-            hide_test_tables=hide_test_tables,
-            hide_sample_tables=hide_sample_tables
-        )
+        # Save PDF report
+        if save_pdf_report:
+            self.report_builder.build(
+                self,
+                str(self.pdf_report_path(report_name=report_name)),
+                summary_mode=self.summary_mode,
+                hide_test_tables=hide_test_tables,
+                hide_sample_tables=hide_sample_tables,
+                hide_comments=hide_comments
+            )
+        
+        # Save Audit Package
+        if save_audit_package:
+            self.save_audit_package(self, package_name=package_name)
+
+    def save_audit_package(self, package_name="audit_package") -> Path:
+        """Saves a zip file containing the entire audit directory (reports and evidence)."""
+
+        zip_path = self.audit_folder_dir / f"{package_name}.zip"
+
+        with ZipFile(zip_path, "w", ZIP_DEFLATED) as zip_file:
+            for file in self.audit_folder_dir.rglob("*"):
+                if file == zip_path:
+                    continue
+
+                if file.is_file():
+                    zip_file.write(
+                        file,
+                        arcname=file.relative_to(self.audit_folder_dir),
+                    )
+
+        return zip_path
 
     def upload(self, destination: str, **kwargs):
         logger.info(f"Uploading to {destination}.")
@@ -207,13 +260,11 @@ class Audit:
         path = Path(self.reader.root_dir) / self.audit_folder
         return path
 
-    @property
-    def json_report_path(self) -> Path:
-        return self.report_dir / f"{self.report_name}.json"
+    def json_report_path(self, report_name="report") -> Path:
+        return self.report_dir / f"{report_name}.json"
 
-    @property
-    def pdf_report_path(self) -> Path:
-        return self.report_dir / f"{self.report_name}.pdf"
+    def pdf_report_path(self, report_name="report") -> Path:
+        return self.report_dir / f"{report_name}.pdf"
     
     @property
     def python_version(self):
