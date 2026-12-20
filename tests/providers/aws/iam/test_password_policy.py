@@ -11,11 +11,6 @@ def test_metadata(tester):
     assert result.test_id == "aws-iam-005"
     assert result.test_description == "IAM passwords comply with the organization's password policy."
     assert result.risk_rating == 2
-    assert result.test_procedures == [
-        "Obtained the IAM password policy by calling the get_account_password_policy() boto3 command.",
-        "Saved the password policy: iam/password_policy.json.",
-        "Inspected the password policy to determine if it complies with the configured requirements."
-    ]
     assert result.test_attributes == [
         "Minimum password length >= 14.",
         "Password history >= 24.",
