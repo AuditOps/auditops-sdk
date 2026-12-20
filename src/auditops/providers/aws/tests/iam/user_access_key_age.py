@@ -12,16 +12,18 @@ def check_iam_user_access_key_age(tester):
         "test_description": f"Active IAM user access keys are rotated at least every {max_age_days} days.",
         "risk_rating": 3,
         "test_procedures": [
-            "Obtained a list of IAM users by calling the list_users() boto3 command.",
-            "Saved the list of IAM users: iam/users.json.",
-            "For each IAM user, obtained access key metadata by calling the list_access_keys() boto3 command.",
-            "For each IAM user, saved access key metadata: iam/users/[user_name]/access_keys.json",
+            "Obtained a list of IAM users by calling the [list_users()](https://boto3.amazonaws.com/v1/documentation/api/latest/reference/services/iam/client/list_users.html) Boto3 method.",
+            "Saved the list of users: iam/users.json.",
+            "Performed the following for each IAM user:",
+            "- Obtained the access key metadata by calling the [list_access_keys()](https://boto3.amazonaws.com/v1/documentation/api/latest/reference/services/iam/client/list_access_keys.html) Boto3 method.",
+            "- Saved the access key metadata: iam/users/[user_name]/access_keys.json",
             "Inspected the 'AccessKeyMetadata' for each user to determine if they comply with the test attribute(s) below."
         ],
         "test_attributes": [
             f"'CREATE_DATE <= {max_age_days} days ago (for keys with an 'ACTIVE' status)."
         ],
         "table_headers": ["User", "Access Key ID", "Result", "Comments"],
+        "remediation_url": "https://github.com/ajdehn/AWS-Audit-Playbook/tree/main/test_library/aws/aws-iam-004#remediation-guidance",        
     }
 
     test = create_test(tester, metadata)
