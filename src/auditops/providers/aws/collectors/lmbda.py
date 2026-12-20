@@ -1,32 +1,37 @@
+from concurrent.futures import ThreadPoolExecutor
+from botocore.config import Config
+
 
 def collect_lambda_evidence(collector):
+    # Configure AWS retries.
+    throttling_config = Config(
+        retries={
+            "mode": "adaptive",
+            "max_attempts": 5,
+        }
+    )
+
+    # Number of concurrent tag collection requests.
+    max_workers = 5
+
     for region in collector.config.in_scope_regions:
-        lambda_client = collector.session.client("lambda", region_name=region)
+        lambda_client = collector.session.client(
+            "lambda",
+            region_name=region,
+            config=throttling_config,
+        )
 
         functions = collector.collect(
-            evidence_path = f"lambda/{region}/functions.json",
-            client = lambda_client,
+            evidence_path=f"lambda/{region}/functions.json",
+            client=lambda_client,
             paginator_params={
                 "method_name": "list_functions",
                 "pagination_key": "Functions",
             },
         )
 
-        for function in functions.get("Functions", []):
+        def collect_function_tags(function):
             function_name = function["FunctionName"]
-
-            # TODO: Consider collecting lambda function configuration evidence.
-            # NOTE: Includes function's environment variables. May contain secrets (API keys, passwords, etc)
-            """
-            collector.collect(
-                f"lambda/{region}/functions/{function_name}/configuration.json",
-                lambda_client,
-                method="get_function_configuration",
-                method_kwargs={
-                    "FunctionName": function["FunctionArn"],
-                },
-            )
-            """
 
             collector.collect(
                 f"lambda/{region}/functions/{function_name}/tags.json",
@@ -36,3 +41,10 @@ def collect_lambda_evidence(collector):
                     "Resource": function["FunctionArn"],
                 },
             )
+
+        # Collect function tags concurrently.
+        with ThreadPoolExecutor(max_workers=max_workers) as executor:
+            list(executor.map(
+                collect_function_tags,
+                functions.get("Functions", []),
+            ))
