@@ -7,12 +7,13 @@ def check_iam_root_mfa(tester):
         "test_description": "Root account has MFA enabled.",
         "risk_rating": 3,
         "test_procedures": [
-            "Obtained the AWS account summary by calling the get_account_summary() boto3 command.",
+            "Obtained the AWS account summary by calling the [get_account_summary()](https://boto3.amazonaws.com/v1/documentation/api/latest/reference/services/iam/client/get_account_summary.html) Boto3 method.",
             "Saved the account summary: iam/account_summary.json",
             "Inspected the account summary to determine if the root account has a password (AccountPasswordPresent: 1)",
             "If the root account has a password, inspected 'AccountMFAEnabled' to determine if MFA is enabled (AccountMFAEnabled: 1)."
         ],
-        "test_attributes": []
+        "test_attributes": [],
+        "remediation_url": "https://github.com/ajdehn/AWS-Audit-Playbook/tree/main/test_library/aws/aws-iam-002#remediation-guidance",
     }
 
     test = create_test(tester, metadata)

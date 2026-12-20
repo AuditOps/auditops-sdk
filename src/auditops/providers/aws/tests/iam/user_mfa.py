@@ -10,15 +10,17 @@ def check_iam_user_mfa(tester):
         "risk_rating": 3,
         "table_headers": ["User Name", "Result", "Comments"],
         "test_procedures": [
-            "Obtained a list of IAM users by calling the list_users() boto3 command.",
+            "Obtained a list of IAM users by calling the [list_users()](https://boto3.amazonaws.com/v1/documentation/api/latest/reference/services/iam/client/list_users.html) Boto3 method.",
             "Saved the list of users: iam/users.json.",
-            "For each user, obtained the login profile by calling the get_login_profile() boto3 command.",
-            "For each user with a login profile, obtained MFA devices by calling the list_mfa_devices() boto3 command.",
-            "Inspected the MFA device configuration to determine if at least one MFA device is assigned."
+            "Performed the following for each IAM user:",
+            "- Obtained the login profile by calling the [get_login_profile()](https://docs.aws.amazon.com/boto3/latest/reference/services/iam/client/get_login_profile.html) Boto3 method.",
+            "- Saved the login profile: iam/users/user_name/login_profile.json",
+            "Performed the following for each IAM user with a login profile:",
+            "- Obtained a list of MFA devices by calling the [list_mfa_devices()](https://docs.aws.amazon.com/boto3/latest/reference/services/iam/client/list_mfa_devices.html) Boto3 method.",
+            "- Saved the list of MFA devices: iam/users/user_name/mfa_devices.json",
+            "- Inspected the MFA device configuration to determine if at least one MFA device is assigned to each IAM user with a login profile."
         ],
-        "test_attributes": [
-            "Users with a login profile have at least one MFA device."
-        ]
+        "test_attributes": []
     }
 
     test = create_test(tester, metadata)

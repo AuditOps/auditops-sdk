@@ -8,14 +8,15 @@ def check_iam_password_policy(tester):
         "test_description": "IAM passwords comply with the organization's password policy.",
         "risk_rating": 2,
         "test_procedures": [
-            "Obtained the IAM password policy by calling the get_account_password_policy() boto3 command.",
-            "Saved the password policy: iam/password_policy.json.",
+            "Obtained the IAM password policy by calling the [get_account_password_policy()](https://boto3.amazonaws.com/v1/documentation/api/latest/reference/services/iam/client/get_account_password_policy.html) Boto3 method.",
+            "Saved the IAM password policy: iam/password_policy.json.",
             "Inspected the password policy to determine if it complies with the configured requirements."
         ],
         "test_attributes": [
             f"Minimum password length >= {tester.config.iam_minimum_password_length}.",
             f"Password history >= {tester.config.iam_password_reuse_prevention}."
         ],
+        "remediation_url": "https://github.com/ajdehn/AWS-Audit-Playbook/tree/main/test_library/aws/aws-iam-005#remediation-guidance",
     }
 
     # Add additional test attributes based on AWSConfig.
