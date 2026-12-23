@@ -77,9 +77,10 @@ class AWSTester:
 
     def get_scope(self):
         aws_account_id = self.read("account/account_identity.json")["Account"]
-        if self.summary_mode:
-            # Anonymize AWS Account ID when in summary_mode.
-            aws_account_id = "*" + aws_account_id[-4:]
+        
+        # Anonymize AWS Account ID when in summary_mode.
+        aws_account_id = "*" + aws_account_id[-4:]
+        
         return [
             f"AWS Account ID: {aws_account_id}",
             f"In-Scope Regions: {self.config.in_scope_regions}",
