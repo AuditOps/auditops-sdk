@@ -57,7 +57,7 @@ def check_iam_user_mfa(tester):
 
     test.evaluate_samples(
         tester.exclusions,
-        failure_message="IAM user(s) have an active console password but do not have MFA enabled."
+        failure_message="user(s)"
     )
 
     return test
