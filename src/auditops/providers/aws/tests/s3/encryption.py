@@ -47,7 +47,7 @@ def check_s3_encryption(tester):
 
     test.evaluate_samples(
         tester.exclusions,
-        failure_message="S3 bucket(s) do not have encryption enabled."
+        sample_description="bucket(s)"
     )
 
     return test
