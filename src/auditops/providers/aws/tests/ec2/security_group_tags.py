@@ -47,7 +47,7 @@ def check_ec2_security_group_tags(tester):
 
     test.evaluate_samples(
         tester.exclusions,
-        failure_message="security group(s) are missing required tags or have empty values."
+        sample_description="security group(s)"
     )
 
     return test

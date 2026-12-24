@@ -56,7 +56,7 @@ def check_ec2_instance_tags(tester):
 
     test.evaluate_samples(
         tester.exclusions,
-        failure_message="EC2 instance(s) are missing required tags or have empty values."
+        sample_description="instance(s)"
     )
 
     return test
