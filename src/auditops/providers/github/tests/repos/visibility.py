@@ -28,6 +28,9 @@ def check_repos_visibility(tester):
             sample.is_passing = True
         test.samples.append(sample)
 
-    test.evaluate_samples(tester.exclusions, failure_message="repositories were not set to private.")
+    test.evaluate_samples(
+        tester.exclusions, 
+        sample_description="repositorie(s)"
+    )
 
     return test

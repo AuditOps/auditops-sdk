@@ -43,7 +43,7 @@ def check_rds_auto_minor_version_upgrade(tester):
 
     test.evaluate_samples(
         tester.exclusions,
-        failure_message = "RDS instance(s) do not have automatic minor version upgrades enabled."
+        sample_description = "instance(s)"
     )
 
     return test

@@ -191,10 +191,7 @@ def check_branch_protection_admins(tester):
 
     test.evaluate_samples(
         tester.exclusions,
-        failure_message=(
-            "Repositories did not require administrators to comply "
-            "with branch protection requirements."
-        ),
+        sample_description="repositorie(s)"
     )
 
     return test

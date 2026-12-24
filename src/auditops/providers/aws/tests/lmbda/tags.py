@@ -60,7 +60,7 @@ def check_lambda_tags(tester):
 
     test.evaluate_samples(
         tester.exclusions,
-        failure_message="Lambda function(s) are missing required tags or have empty values."
+        sample_description="function(s)"
     )
     
     return test

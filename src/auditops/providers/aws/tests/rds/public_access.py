@@ -44,7 +44,7 @@ def check_rds_public_access(tester):
 
     test.evaluate_samples(
         tester.exclusions,
-        failure_message="RDS instance(s) are publicly accessible."    
+        sample_description = "instance(s)"  
     )
 
     return test
