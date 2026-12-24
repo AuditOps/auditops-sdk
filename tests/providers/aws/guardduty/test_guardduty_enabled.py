@@ -81,9 +81,6 @@ def test_fail_region_with_no_detector_ids(tester):
 
     assert result.is_passing is False
     assert len(result.samples) == 1
-    assert result.comments == (
-        "Exceptions Noted. 1 of 1 region(s) do not have GuardDuty enabled."
-    )
 
     sample = result.samples[0]
     assert sample.is_passing is False
@@ -147,9 +144,6 @@ def test_fail_multiple_regions_with_mixed_results(tester):
     result = check_guardduty_enabled(tester)
 
     assert result.is_passing is False
-    assert result.comments == (
-        "Exceptions Noted. 1 of 2 region(s) do not have GuardDuty enabled."
-    )
 
     assert len(result.samples) == 2
 

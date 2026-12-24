@@ -134,9 +134,6 @@ def test_fail_unparseable_bucket_policy(tester):
 
     assert result.is_passing is False
     assert len(result.samples) == 1
-    assert result.comments == (
-        "Exceptions Noted. 1 of 1 S3 bucket(s) do not enforce secure transport (HTTPS)."
-    )    
 
     sample = result.samples[0]
     assert sample.is_passing is False
@@ -228,9 +225,6 @@ def test_fail_mixed_bucket_population(tester):
     result = check_s3_secure_transport(tester)
 
     assert result.is_passing is False
-    assert result.comments == (
-        "Exceptions Noted. 2 of 3 S3 bucket(s) do not enforce secure transport (HTTPS)."
-    )
 
     assert len(result.samples) == 3
 

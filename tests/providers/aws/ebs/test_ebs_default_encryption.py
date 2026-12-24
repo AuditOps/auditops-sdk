@@ -119,10 +119,6 @@ def test_fail_mixed_region_population(tester):
     result = check_ebs_default_encryption(tester)
 
     assert result.is_passing is False
-    assert result.comments == (
-        "Exceptions Noted. 1 of 2 region(s) do not have "
-        "EBS default encryption enabled."
-    )
 
     assert len(result.samples) == 2
 

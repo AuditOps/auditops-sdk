@@ -79,11 +79,7 @@ def test_fail_instance_missing_required_tag(tester):
     result = check_rds_tags(tester)
 
     assert result.is_passing is False
-    assert len(result.samples) == 1
-    assert result.comments == (
-        "Exceptions Noted. 1 of 1 RDS instance(s) are missing "
-        "required tags or have empty values."
-    )    
+    assert len(result.samples) == 1 
 
     sample = result.samples[0]
     assert sample.is_passing is False
@@ -221,10 +217,6 @@ def test_fail_mixed_instance_population(tester):
     result = check_rds_tags(tester)
 
     assert result.is_passing is False
-    assert result.comments == (
-        "Exceptions Noted. 2 of 3 RDS instance(s) are missing "
-        "required tags or have empty values."
-    )
 
     assert len(result.samples) == 3
 

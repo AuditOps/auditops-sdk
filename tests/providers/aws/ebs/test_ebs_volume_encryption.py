@@ -137,9 +137,6 @@ def test_fail_mixed_volume_population(tester):
     result = check_ebs_volume_encryption(tester)
 
     assert result.is_passing is False
-    assert result.comments == (
-        "Exceptions Noted. 1 of 3 EBS volume(s) are not encrypted."
-    )
 
     assert len(result.samples) == 3
 

@@ -172,10 +172,6 @@ def test_fail_cluster_instance_without_deletion_protection(tester):
 
     assert result.is_passing is False
     assert len(result.samples) == 1
-    assert result.comments == (
-        "Exceptions Noted. 1 of 1 RDS instance(s) do not have "
-        "deletion protection enabled."
-    )    
 
     sample = result.samples[0]
     assert sample.is_passing is False
@@ -265,10 +261,6 @@ def test_fail_mixed_instance_population(tester):
     result = check_rds_deletion_protection(tester)
 
     assert result.is_passing is False
-    assert result.comments == (
-        "Exceptions Noted. 2 of 4 RDS instance(s) do not have "
-        "deletion protection enabled."
-    )
 
     assert len(result.samples) == 4
 

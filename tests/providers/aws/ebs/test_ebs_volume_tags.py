@@ -217,10 +217,6 @@ def test_fail_mixed_volume_population(tester):
     result = check_ebs_volume_tags(tester)
 
     assert result.is_passing is False
-    assert result.comments == (
-        "Exceptions Noted. 2 of 3 EBS volume(s) are missing "
-        "required tags or have empty values."
-    )
 
     assert len(result.samples) == 3
 

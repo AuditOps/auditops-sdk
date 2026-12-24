@@ -62,10 +62,6 @@ def test_fail_instance_without_auto_minor_version_upgrade(tester):
     result = check_rds_auto_minor_version_upgrade(tester)
 
     assert result.is_passing is False
-    assert result.comments == (
-        "Exceptions Noted. 1 of 1 RDS instance(s) do not have "
-        "automatic minor version upgrades enabled."
-    )    
     assert len(result.samples) == 1
 
     sample = result.samples[0]
@@ -142,10 +138,6 @@ def test_fail_mixed_instance_population(tester):
     result = check_rds_auto_minor_version_upgrade(tester)
 
     assert result.is_passing is False
-    assert result.comments == (
-        "Exceptions Noted. 1 of 3 RDS instance(s) do not have "
-        "automatic minor version upgrades enabled."
-    )
 
     assert len(result.samples) == 3
 

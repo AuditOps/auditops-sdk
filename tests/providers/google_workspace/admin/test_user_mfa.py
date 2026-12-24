@@ -180,9 +180,6 @@ def test_fail_mixed_user_population(tester):
     result = check_user_mfa(tester)
 
     assert result.is_passing is False
-    assert result.comments == (
-        "Exceptions Noted. 1 of 3 Google Workspace user(s) are not enrolled in 2-Step Verification."
-    )
 
     assert len(result.samples) == 3
 

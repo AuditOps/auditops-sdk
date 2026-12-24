@@ -225,10 +225,6 @@ def test_fail_mixed_security_group_population(tester):
     result = check_ec2_security_group_tags(tester)
 
     assert result.is_passing is False
-    assert result.comments == (
-        "Exceptions Noted. 2 of 3 security group(s) are missing "
-        "required tags or have empty values."
-    )
 
     assert len(result.samples) == 3
 

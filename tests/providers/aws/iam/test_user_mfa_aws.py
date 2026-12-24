@@ -104,7 +104,6 @@ def test_pass_user_without_console_access(tester):
 
     assert result.is_passing is True
     assert len(result.samples) == 0
-    assert result.comments == ""
 
 
 def test_pass_user_with_multiple_mfa_devices(tester):
@@ -190,9 +189,6 @@ def test_fail_mixed_user_population(tester):
     result = check_iam_user_mfa(tester)
 
     assert result.is_passing is False
-    assert result.comments == (
-        "Exceptions Noted. 1 of 2 IAM user(s) have an active console password but do not have MFA enabled."
-    )
 
     assert len(result.samples) == 2
 

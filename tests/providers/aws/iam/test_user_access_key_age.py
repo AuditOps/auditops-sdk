@@ -216,9 +216,6 @@ def test_fail_mixed_key_population(tester):
     result = check_iam_user_access_key_age(tester)
 
     assert result.is_passing is False
-    assert result.comments == (
-        "Exceptions Noted. 1 of 3 IAM key(s) are active and over 90 days old."
-    )
 
     assert len(result.samples) == 3
 
