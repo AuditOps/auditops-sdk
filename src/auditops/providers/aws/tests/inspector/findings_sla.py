@@ -49,9 +49,7 @@ def check_inspector_findings(tester):
 
     test.evaluate_samples(
         tester.exclusions,
-        failure_message=(
-            "region(s) have Inspector findings exceeding remediation SLAs."
-        ),
+        sample_description="region(s)"
     )
 
     return test

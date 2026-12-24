@@ -123,7 +123,8 @@ def check_waf_associations(tester):
 
     test.evaluate_samples(
         tester.exclusions,
-        failure_message="resource(s) do not have an associated WAF Web ACL."
+        sample_description="resource(s)"
+        
     )
 
     return test
