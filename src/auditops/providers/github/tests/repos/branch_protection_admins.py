@@ -191,7 +191,8 @@ def check_branch_protection_admins(tester):
 
     test.evaluate_samples(
         tester.exclusions,
-        sample_description="repositorie(s)"
+        sample_description="repositories",
+        sample_description_singular="repository"
     )
 
     return test

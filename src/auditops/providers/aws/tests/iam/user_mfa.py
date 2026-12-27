@@ -57,7 +57,7 @@ def check_iam_user_mfa(tester):
 
     test.evaluate_samples(
         tester.exclusions,
-        failure_message="user(s)"
+        sample_description="user(s)"
     )
 
     return test

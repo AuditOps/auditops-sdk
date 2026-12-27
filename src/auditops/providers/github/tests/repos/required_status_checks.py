@@ -166,7 +166,8 @@ def check_required_status_checks(tester):
 
     test.evaluate_samples(
         tester.exclusions,
-        sample_description="repositorie(s)"
+        sample_description="repositories",
+        sample_description_singular="repository"
     )
 
     return test
