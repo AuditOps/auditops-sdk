@@ -101,7 +101,7 @@ class Audit:
     
     def run(self, collector, tester, min_risk_rating: int | None = 0, hide_test_tables=False, hide_sample_tables=False,
     skip_evidence_collection=False, use_cached_evidence = False, report_name="report", package_name="audit_package", 
-    save_audit_package=False, hide_comments=False):
+    save_audit_package=False, hide_comments=False, hide_scope=False):
 
         if not skip_evidence_collection:      
             self.collect_evidence(collector, use_cached_evidence=use_cached_evidence)
@@ -111,7 +111,8 @@ class Audit:
             hide_test_tables=hide_test_tables,
             hide_sample_tables=hide_sample_tables,
             report_name=self._normalize_report_name(report_name),
-            hide_comments=hide_comments
+            hide_comments=hide_comments,
+            hide_scope=hide_scope
         )
         if save_audit_package:
             # NOTE: normalize_report_name is reused to drop .zip if it's used in the package name.
@@ -180,7 +181,7 @@ class Audit:
 
     def save_reports(self, hide_test_tables=False, hide_sample_tables=False, report_name="report",
     save_json_report=True, save_pdf_report=True, save_audit_package=False, package_name="audit_package",
-    hide_comments=False):
+    hide_comments=False, hide_scope=False):
         logger.info(f"Saving reports for: {self.title}")
 
         # Create reports folder (ex. "/audit_evidence/reports").
@@ -200,7 +201,8 @@ class Audit:
                 summary_mode=self.summary_mode,
                 hide_test_tables=hide_test_tables,
                 hide_sample_tables=hide_sample_tables,
-                hide_comments=hide_comments
+                hide_comments=hide_comments,
+                hide_scope=hide_scope
             )
         
         # Save Audit Package

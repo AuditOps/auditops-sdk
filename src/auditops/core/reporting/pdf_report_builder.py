@@ -56,7 +56,8 @@ class PDFReportBuilder:
 
     # TODO: Consider defaults here especially for publishing data.
     def build(self, audit, filename, summary_mode=False, hide_test_tables=False,
-    hide_sample_tables=False, hide_framework_refs=False, hide_comments=False, hide_passing_samples=False):
+    hide_sample_tables=False, hide_framework_refs=False, hide_comments=False, hide_passing_samples=False,
+    hide_scope=False):
         """Generate a PDF audit report."""
 
         tests = sorted(
@@ -95,7 +96,7 @@ class PDFReportBuilder:
         elements.append(Spacer(1, 18))
 
         # Add cover page table
-        elements.append(self._render_cover_page_table(audit))
+        elements.append(self._render_cover_page_table(audit, hide_scope=hide_scope))
         elements.append(Spacer(1, 18))
 
         # Add executive summary
@@ -155,7 +156,7 @@ class PDFReportBuilder:
         # Build the PDF once, regardless of the selected layout.
         doc.build(elements)
 
-    def _render_cover_page_table(self, audit, hide_excluded_tests=True):
+    def _render_cover_page_table(self, audit, hide_excluded_tests=True, hide_scope=False):
         tests = audit.test_results
         excluded = sum(t.is_excluded for t in tests)
         test_count = len(tests) - excluded
@@ -175,7 +176,7 @@ class PDFReportBuilder:
             ("Conclusion", conclusion),
         ]
         
-        if len(audit.scope) > 0:
+        if not hide_scope and len(audit.scope) > 0:
             rows.append(("Scope", audit.get_scope_formatted()))
 
         if audit.auditor_name is not None:
