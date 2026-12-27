@@ -54,8 +54,9 @@ class PDFReportBuilder:
         return self._value(f"<font color='{color}'>{text}</font>", style=style)
 
 
+    # TODO: Consider defaults here especially for publishing data.
     def build(self, audit, filename, summary_mode=False, hide_test_tables=False,
-    hide_sample_tables=False, hide_framework_refs=False, hide_comments=True):
+    hide_sample_tables=False, hide_framework_refs=False, hide_comments=False, hide_passing_samples=False):
         """Generate a PDF audit report."""
 
         tests = sorted(
@@ -145,6 +146,7 @@ class PDFReportBuilder:
                         self._render_test_sample_table(
                             test,
                             summary_mode=summary_mode,
+                            hide_passing_samples=hide_passing_samples
                         )
                     )
 
@@ -230,7 +232,7 @@ class PDFReportBuilder:
             style=TABLE_STYLE_HIGHLIGHT_ROW,
         )
 
-    def _render_test_details_table(self, test, hide_framework_refs = False):
+    def _render_test_details_table(self, test, hide_framework_refs=False, hide_comments=False):
         test_procedures = []
         procedure_number = 0
 
@@ -274,7 +276,7 @@ class PDFReportBuilder:
             table_data.insert(-1, [self._label("Framework References"), framework_refs])
 
         # Add row to summary table if test failed and comments is populated.
-        if not test.is_passing and test.comments:
+        if not hide_comments and test.comments:
             table_data.append([self._label("Comments"), self._value(test.comments)])
 
         if test.remediation_url:
@@ -289,7 +291,7 @@ class PDFReportBuilder:
         return self._table(table_data, col_widths=[table_width * 0.25, table_width * 0.75],
          style=TABLE_STYLE_HIGHLIGHT_COLUMN)
 
-    def _render_test_sample_table(self, test, summary_mode=False):
+    def _render_test_sample_table(self, test, summary_mode=False, hide_passing_samples=False):
         # Sort failing samples to top of the table.
         samples = sorted(test.samples, key=lambda s: (s.is_passing, s.is_excluded))
         #samples = sorted(test.samples, key=lambda s: (s.is_passing))
@@ -298,6 +300,10 @@ class PDFReportBuilder:
         # Build header row (Ex. ["Bucket Name", "Results", "Comments]")
         table_data.append([self._label(h) for h in test.table_headers])
         for i, sample in enumerate(samples, 1):
+            if hide_passing_samples and sample.is_passing:
+                # Skip passing samples to make the report shorter.
+                continue
+
             row = []
             for val in sample.sample_id.values():
                 if summary_mode:

@@ -35,7 +35,7 @@ class Publisher:
         upload_file = self._get_upload_file(audit, file_name)
 
         if destination == "s3":
-            self._upload_s3(upload_file, **kwargs)
+            self.upload_s3(upload_file, **kwargs)
 
         elif destination == "portal":
             self._upload_portal(upload_file, **kwargs)
@@ -69,7 +69,7 @@ class Publisher:
         
         return upload_file
 
-    def _upload_s3(self, file_path: Path, **kwargs):
+    def upload_s3(self, file_path: Path, **kwargs):
         """
         Upload a report or full audit package to Amazon S3.
 

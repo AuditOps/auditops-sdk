@@ -270,6 +270,10 @@ class Audit:
     def python_version(self):
         return version('auditops')
 
+    @property
+    def is_passing(self) -> bool:
+        return all(test.is_passing or test.is_excluded for test in self.test_results)
+
 @dataclass
 class Sample:
     sample_id: Dict[str, Any]
