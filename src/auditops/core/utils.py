@@ -4,7 +4,7 @@ import boto3, os, shutil, json, logging
 logger = logging.getLogger(__name__)
 
 
-def create_test(tester, metadata):
+def create_test(tester, metadata, sample_based_test=True):
     test = Test(**metadata)
 
     if not tester.exclusions:
@@ -16,7 +16,59 @@ def create_test(tester, metadata):
         test.is_excluded = True
         test.comments = exclusion.rationale
 
+    if not sample_based_test:
+        test.sample_based_test = False
+
     return test
+
+
+def get_secret(secrets_client, secret_arn):
+    logger.info(f"Retrieving secret: {secret_arn}")
+
+    response = secrets_client.get_secret_value(
+        SecretId=secret_arn
+    )
+
+    secret = response["SecretString"]
+
+    try:
+        return json.loads(secret)
+    except json.JSONDecodeError:
+        logger.info(f"Secret does not contain valid JSON: {secret_arn}")
+
+        return secret
+
+
+def combine_audits(*, audits, audit_folder="combined", title="Internal Audit Report", executive_summary=None, company_name=None):
+    logger.info("Combining audit reports.")
+
+    if not audits:
+        raise ValueError("At least one audit is required.")
+
+    # Use the first audit as the report container, then combine its test results
+    # with the results from the other provider audits.
+    combined_audit = audits[0]
+
+    combined_audit.title = title
+    combined_audit.audit_folder = audit_folder
+    if company_name:
+        combined_audit.company_name = company_name
+    combined_audit.config = None
+    combined_audit.executive_summary = executive_summary
+
+    combined_audit.scope = [
+        scope
+        for audit in audits
+        for scope in audit.scope
+    ]
+
+    combined_audit.test_results = [
+        test
+        for audit in audits
+        for test in audit.test_results
+    ]
+
+    return combined_audit
 
 def evaluate_tags(sample, required_tags, actual_resource_tags):
     """

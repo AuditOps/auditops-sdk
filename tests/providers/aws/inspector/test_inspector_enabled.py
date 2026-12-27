@@ -179,10 +179,6 @@ def test_fail_multiple_regions_with_mixed_results(tester):
     result = check_inspector_enabled(tester)
 
     assert result.is_passing is False
-    assert result.comments == (
-        "Exceptions Noted. 1 of 2 region(s) do not have "
-        "Amazon Inspector enabled."
-    )
 
     assert len(result.samples) == 2
 

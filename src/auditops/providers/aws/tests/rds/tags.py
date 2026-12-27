@@ -52,7 +52,7 @@ def check_rds_tags(tester):
 
     test.evaluate_samples(
         tester.exclusions,
-        failure_message="RDS instance(s) are missing required tags or have empty values."
+        sample_description = "instance(s)"
     )
 
     return test

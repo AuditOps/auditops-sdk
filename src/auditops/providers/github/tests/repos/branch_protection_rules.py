@@ -158,9 +158,8 @@ def check_branch_protection_rules(tester):
 
     test.evaluate_samples(
         tester.exclusions,
-        failure_message=(
-            "Repositories did not require at least one approved pull request review before changes could be merged."
-        ),
+        sample_description="repositories",
+        sample_description_singular="repository"
     )
 
     return test

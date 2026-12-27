@@ -101,7 +101,7 @@ class Audit:
     
     def run(self, collector, tester, min_risk_rating: int | None = 0, hide_test_tables=False, hide_sample_tables=False,
     skip_evidence_collection=False, use_cached_evidence = False, report_name="report", package_name="audit_package", 
-    save_audit_package=False, hide_comments=False):
+    save_audit_package=False, hide_comments=False, hide_scope=False):
 
         if not skip_evidence_collection:      
             self.collect_evidence(collector, use_cached_evidence=use_cached_evidence)
@@ -111,7 +111,8 @@ class Audit:
             hide_test_tables=hide_test_tables,
             hide_sample_tables=hide_sample_tables,
             report_name=self._normalize_report_name(report_name),
-            hide_comments=hide_comments
+            hide_comments=hide_comments,
+            hide_scope=hide_scope
         )
         if save_audit_package:
             # NOTE: normalize_report_name is reused to drop .zip if it's used in the package name.
@@ -180,7 +181,7 @@ class Audit:
 
     def save_reports(self, hide_test_tables=False, hide_sample_tables=False, report_name="report",
     save_json_report=True, save_pdf_report=True, save_audit_package=False, package_name="audit_package",
-    hide_comments=False):
+    hide_comments=False, hide_scope=False):
         logger.info(f"Saving reports for: {self.title}")
 
         # Create reports folder (ex. "/audit_evidence/reports").
@@ -200,7 +201,8 @@ class Audit:
                 summary_mode=self.summary_mode,
                 hide_test_tables=hide_test_tables,
                 hide_sample_tables=hide_sample_tables,
-                hide_comments=hide_comments
+                hide_comments=hide_comments,
+                hide_scope=hide_scope
             )
         
         # Save Audit Package
@@ -270,6 +272,10 @@ class Audit:
     def python_version(self):
         return version('auditops')
 
+    @property
+    def is_passing(self) -> bool:
+        return all(test.is_passing or test.is_excluded for test in self.test_results)
+
 @dataclass
 class Sample:
     sample_id: Dict[str, Any]
@@ -321,6 +327,7 @@ class Test:
     num_passing: int = 0
     total_population: int = 0
     remediation_url: str = ""
+    sample_based_test: bool = True
 
     def __str__(self):
         return (
@@ -354,6 +361,12 @@ class Test:
                 result["samples"] = anonymized_samples
             else:
                 result["samples"] = [s.to_dict() for s in self.samples]
+            
+            # NOTE: Allows end users to quickly copy/paste failing sample IDs into exclusion file.
+            if not summary_mode:
+                result["failing_sample_ids"] = [
+                    s.sample_id for s in self.samples if not (s.is_passing or s.is_excluded)
+                ]
 
         return result
 
@@ -363,7 +376,8 @@ class Test:
     def add_sample(self, sample):
         self.samples.append(sample)
 
-    def evaluate_samples(self, exclusions=None, test_id = None, failure_message: str = None):
+
+    def evaluate_samples(self, exclusions=None, test_id=None, sample_description="samples", sample_description_singular=None):
         self.total_population = len(self.samples)
         self.num_exclusions = 0
         self.num_findings = 0
@@ -384,26 +398,65 @@ class Test:
                 self.num_findings += 1
 
         self.is_passing = self.num_findings == 0
-        
+
         self.num_passing = self.total_population - self.num_findings - self.num_exclusions
 
-        if failure_message:
-            self.set_failure_summary(failure_message)
+        in_scope_population = self.total_population - self.num_exclusions
+
+        if in_scope_population == 1 and sample_description_singular:
+            sample_description = sample_description_singular
+
+        #self.set_test_comments(sample_description=sample_description)
+        self.set_test_comments(sample_description=sample_description, sample_description_singular=sample_description_singular)
+
 
     def fail(self, message: str):
         self.is_passing = False
         self.comments = message
         return self
 
-    def set_failure_summary(self, message: str):
-        if self.is_passing:
+    def set_test_comments(self, sample_description: str, sample_description_singular=None):
+        in_scope_population = self.total_population - self.num_exclusions
+
+        if not sample_description_singular:
+            sample_description_singular = "resource"
+
+        description = (
+            sample_description_singular
+            if in_scope_population == 1
+            else sample_description
+        )
+
+        if in_scope_population == 0:
+            self.comments = f"N/A - There were no in-scope {sample_description} in the population."
+
+        elif self.is_passing:
+            self.comments = (
+                f"{in_scope_population} of {in_scope_population} "
+                f"in-scope {description} met the testing criteria."
+            )
+
+        else:
+            self.comments = (
+                f"{self.num_findings} of {in_scope_population} "
+                f"in-scope {description} did not meet the testing criteria."
+            )
+
+        self.set_exclusion_comment(sample_description, sample_description_singular)
+
+
+    def set_exclusion_comment(self, sample_description: str, sample_description_singular=None):
+        if self.num_exclusions == 0:
             return
 
-        # Make sure message ends with a period.
-        message = message.rstrip()
-        if not message.endswith("."):
-            message += "."
-        
-        self.comments = (
-            f"Exceptions Noted. {self.num_findings} of {self.total_population} {message}"
-        )
+        if not sample_description_singular:
+            sample_description_singular = "resource"
+
+        if self.num_exclusions == 1:
+            self.comments += (
+                f" 1 {sample_description_singular} was excluded by management."
+            )
+        else:
+            self.comments += (
+                f" {self.num_exclusions} {sample_description} were excluded by management."
+            )

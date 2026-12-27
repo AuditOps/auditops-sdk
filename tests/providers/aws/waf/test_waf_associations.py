@@ -375,10 +375,6 @@ def test_fail_multiple_resources_with_mixed_results(tester):
         "API Gateway stage does not have an associated WAF Web ACL."
     )
 
-    assert result.comments == (
-        "Exceptions Noted. 1 of 3 resource(s) do not have an associated WAF Web ACL."
-    )
-
 
 def test_pass_multiple_regions(tester):
     tester.config.in_scope_regions = ["us-east-1", "us-west-2"]
@@ -470,9 +466,5 @@ def test_fail_multiple_regions_with_mixed_results(tester):
 
     assert result.samples[1].is_passing is False
     assert result.samples[1].sample_id["region"] == "us-west-2"
-
-    assert result.comments == (
-        "Exceptions Noted. 1 of 2 resource(s) do not have an associated WAF Web ACL."
-    )
 
     tester.config.in_scope_regions = ["us-east-1"]

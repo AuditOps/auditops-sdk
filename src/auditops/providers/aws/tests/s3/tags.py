@@ -61,8 +61,8 @@ def check_s3_tags(tester):
         test.samples.append(sample)
 
     test.evaluate_samples(
-        tester.exclusions, 
-        failure_message="S3 bucket(s) are missing required tags or have empty values."
+        tester.exclusions,
+        sample_description="bucket(s)"        
     )
 
     return test

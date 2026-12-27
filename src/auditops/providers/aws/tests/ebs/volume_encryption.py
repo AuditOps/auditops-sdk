@@ -45,7 +45,7 @@ def check_ebs_volume_encryption(tester):
 
     test.evaluate_samples(
         tester.exclusions,
-        failure_message="EBS volume(s) are not encrypted."
+        sample_description="volume(s)"
     )
 
     return test

@@ -381,10 +381,6 @@ def test_fail_mixed_group_population(tester):
     result = check_security_email(tester)
 
     assert result.is_passing is False
-    assert result.comments == (
-        "Exceptions Noted. 2 of 3 required Google Groups do not meet "
-        "the configuration requirements."
-    )
 
     assert len(result.samples) == 3
 

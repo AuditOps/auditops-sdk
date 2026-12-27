@@ -54,8 +54,10 @@ class PDFReportBuilder:
         return self._value(f"<font color='{color}'>{text}</font>", style=style)
 
 
+    # TODO: Consider defaults here especially for publishing data.
     def build(self, audit, filename, summary_mode=False, hide_test_tables=False,
-    hide_sample_tables=False, hide_framework_refs=False, hide_comments=True):
+    hide_sample_tables=False, hide_framework_refs=False, hide_comments=False, hide_passing_samples=False,
+    hide_scope=False):
         """Generate a PDF audit report."""
 
         tests = sorted(
@@ -94,7 +96,7 @@ class PDFReportBuilder:
         elements.append(Spacer(1, 18))
 
         # Add cover page table
-        elements.append(self._render_cover_page_table(audit))
+        elements.append(self._render_cover_page_table(audit, hide_scope=hide_scope))
         elements.append(Spacer(1, 18))
 
         # Add executive summary
@@ -145,6 +147,7 @@ class PDFReportBuilder:
                         self._render_test_sample_table(
                             test,
                             summary_mode=summary_mode,
+                            hide_passing_samples=hide_passing_samples
                         )
                     )
 
@@ -153,7 +156,7 @@ class PDFReportBuilder:
         # Build the PDF once, regardless of the selected layout.
         doc.build(elements)
 
-    def _render_cover_page_table(self, audit, hide_excluded_tests=True):
+    def _render_cover_page_table(self, audit, hide_excluded_tests=True, hide_scope=False):
         tests = audit.test_results
         excluded = sum(t.is_excluded for t in tests)
         test_count = len(tests) - excluded
@@ -173,7 +176,7 @@ class PDFReportBuilder:
             ("Conclusion", conclusion),
         ]
         
-        if len(audit.scope) > 0:
+        if not hide_scope and len(audit.scope) > 0:
             rows.append(("Scope", audit.get_scope_formatted()))
 
         if audit.auditor_name is not None:
@@ -230,7 +233,7 @@ class PDFReportBuilder:
             style=TABLE_STYLE_HIGHLIGHT_ROW,
         )
 
-    def _render_test_details_table(self, test, hide_framework_refs = False):
+    def _render_test_details_table(self, test, hide_framework_refs=False, hide_comments=False):
         test_procedures = []
         procedure_number = 0
 
@@ -274,7 +277,7 @@ class PDFReportBuilder:
             table_data.insert(-1, [self._label("Framework References"), framework_refs])
 
         # Add row to summary table if test failed and comments is populated.
-        if not test.is_passing and test.comments:
+        if not hide_comments and test.comments:
             table_data.append([self._label("Comments"), self._value(test.comments)])
 
         if test.remediation_url:
@@ -289,7 +292,7 @@ class PDFReportBuilder:
         return self._table(table_data, col_widths=[table_width * 0.25, table_width * 0.75],
          style=TABLE_STYLE_HIGHLIGHT_COLUMN)
 
-    def _render_test_sample_table(self, test, summary_mode=False):
+    def _render_test_sample_table(self, test, summary_mode=False, hide_passing_samples=False):
         # Sort failing samples to top of the table.
         samples = sorted(test.samples, key=lambda s: (s.is_passing, s.is_excluded))
         #samples = sorted(test.samples, key=lambda s: (s.is_passing))
@@ -298,6 +301,10 @@ class PDFReportBuilder:
         # Build header row (Ex. ["Bucket Name", "Results", "Comments]")
         table_data.append([self._label(h) for h in test.table_headers])
         for i, sample in enumerate(samples, 1):
+            if hide_passing_samples and sample.is_passing:
+                # Skip passing samples to make the report shorter.
+                continue
+
             row = []
             for val in sample.sample_id.values():
                 if summary_mode:

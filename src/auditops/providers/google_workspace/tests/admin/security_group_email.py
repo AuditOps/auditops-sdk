@@ -156,9 +156,7 @@ def check_security_email(tester):
 
     test.evaluate_samples(
         tester.exclusions,
-        failure_message=(
-            "required Google Groups do not meet the configuration requirements."
-        ),
+        sample_description="group(s)"
     )
 
     return test

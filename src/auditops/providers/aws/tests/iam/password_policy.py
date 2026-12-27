@@ -31,7 +31,7 @@ def check_iam_password_policy(tester):
     if tester.config.iam_max_password_age > 0:
         metadata["test_attributes"].append(f"Passwords expire within {tester.config.iam_max_password_age} days.")
 
-    test = create_test(tester, metadata)
+    test = create_test(tester, metadata, sample_based_test=False)
 
     policy = tester.read("iam/password_policy.json", optional=True)
 
@@ -72,6 +72,10 @@ def check_iam_password_policy(tester):
     if not test.is_passing:
         test.comments = (
             "Exception Noted. IAM password policy does not meet the complexity requirements."
+        )
+    else:
+        test.comments = (
+            "No Exceptions Noted. IAM password policy the complexity requirements."
         )
 
     return test

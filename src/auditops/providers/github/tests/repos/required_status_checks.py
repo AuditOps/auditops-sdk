@@ -166,9 +166,8 @@ def check_required_status_checks(tester):
 
     test.evaluate_samples(
         tester.exclusions,
-        failure_message=(
-            "Repositories did not require at least one status check to pass before changes could be merged."
-        ),
+        sample_description="repositories",
+        sample_description_singular="repository"
     )
 
     return test

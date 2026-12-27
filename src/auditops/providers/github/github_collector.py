@@ -1,6 +1,9 @@
-import requests
+import requests, logging
 from datetime import datetime, timedelta, timezone
 from .github_config import GitHubConfig
+
+logger = logging.getLogger(__name__)
+
 
 class GitHubCollector:
     def __init__(self, token, org_name):
@@ -65,6 +68,17 @@ class GitHubCollector:
             res = requests.get(github_url, headers=headers, params=params)
             if handle_404 and res.status_code == 404:
                 return None
+            
+            if res.status_code >= 400:
+                logger.error(f"GitHub API Error: {res.status_code}")
+                logger.error(f"URL: {res.url}")
+                logger.error(f"Response: {res.text}")
+                logger.error(f"Required Permissions: {res.headers.get('X-Accepted-GitHub-Permissions')}")
+                raise requests.exceptions.HTTPError(
+                    f"{res.status_code} Client Error: {res.reason} for url: {res.url}",
+                    response=res
+                )
+
             res.raise_for_status()
             self.writer.save_json(f"{self.audit_folder}/audit_evidence/{evidence_path}", res.json())
             return res.json()

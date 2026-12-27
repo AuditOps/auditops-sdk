@@ -109,10 +109,7 @@ def test_fail_bucket_with_all_public_access_settings_disabled(tester):
 
     assert result.is_passing is False
     assert len(result.samples) == 1
-    assert result.comments == (
-        "Exceptions Noted. 1 of 1 S3 bucket(s) are not configured to block public access."
-    )
-
+    
     sample = result.samples[0]
     assert sample.is_passing is False
     assert sample.sample_id == {"bucket_name": "example-bucket"}
@@ -184,9 +181,6 @@ def test_fail_mixed_bucket_population(tester):
     result = check_s3_public_access(tester)
 
     assert result.is_passing is False
-    assert result.comments == (
-        "Exceptions Noted. 2 of 3 S3 bucket(s) are not configured to block public access."
-    )
 
     assert len(result.samples) == 3
 

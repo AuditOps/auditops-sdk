@@ -16,7 +16,7 @@ def check_iam_root_mfa(tester):
         "remediation_url": "https://github.com/ajdehn/AWS-Audit-Playbook/tree/main/test_library/aws/aws-iam-002#remediation-guidance",
     }
 
-    test = create_test(tester, metadata)
+    test = create_test(tester, metadata, sample_based_test=False)
 
     summary = tester.read("iam/account_summary.json")
     

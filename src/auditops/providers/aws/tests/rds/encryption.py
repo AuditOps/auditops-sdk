@@ -43,7 +43,7 @@ def check_rds_encryption(tester):
 
     test.evaluate_samples(
         tester.exclusions,
-        failure_message="RDS instance(s) are not encrypted."    
+        sample_description = "instance(s)"  
     )
 
     return test

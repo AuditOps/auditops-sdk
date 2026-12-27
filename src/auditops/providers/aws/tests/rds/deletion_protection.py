@@ -71,7 +71,7 @@ def check_rds_deletion_protection(tester):
 
     test.evaluate_samples(
         tester.exclusions,
-        failure_message="RDS instance(s) do not have deletion protection enabled."    
+        sample_description = "instance(s)"   
     )
 
     return test

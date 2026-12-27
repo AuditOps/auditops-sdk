@@ -48,7 +48,7 @@ def check_s3_public_access(tester):
     
     test.evaluate_samples(
         tester.exclusions,
-        failure_message="S3 bucket(s) are not configured to block public access."
+        sample_description="bucket(s)"
     )
 
     return test

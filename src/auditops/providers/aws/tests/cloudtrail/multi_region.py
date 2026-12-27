@@ -19,7 +19,8 @@ def check_cloudtrail_multi_region(tester):
         "test_attributes": [],
         "framework_refs": ["ACQ-B09"]
     }
-    test = create_test(tester, metadata)
+
+    test = create_test(tester, metadata, sample_based_test=False)
 
     trails = tester.read("cloudtrail/trails.json")
 

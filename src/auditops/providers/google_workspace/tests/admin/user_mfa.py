@@ -68,9 +68,7 @@ def check_user_mfa(tester):
 
     test.evaluate_samples(
         tester.exclusions,
-        failure_message=(
-            "Google Workspace user(s) are not enrolled in 2-Step Verification."
-        ),
+        sample_description="user(s)"
     )
 
     return test

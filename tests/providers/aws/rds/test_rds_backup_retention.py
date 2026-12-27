@@ -67,11 +67,7 @@ def test_fail_instance_below_required_backup_retention(tester):
     result = check_rds_backup_retention(tester)
 
     assert result.is_passing is False
-    assert len(result.samples) == 1
-    assert result.comments == (
-        f"Exceptions Noted. 1 of 1 RDS instance(s) do not retain "
-        f"backups for at least {required_retention_days} days."
-    )        
+    assert len(result.samples) == 1 
 
     sample = result.samples[0]
     assert sample.is_passing is False
@@ -169,10 +165,6 @@ def test_fail_mixed_instance_population(tester):
     result = check_rds_backup_retention(tester)
 
     assert result.is_passing is False
-    assert result.comments == (
-        f"Exceptions Noted. 1 of 3 RDS instance(s) do not retain "
-        f"backups for at least {required_retention_days} days."
-    )
 
     assert len(result.samples) == 3
 

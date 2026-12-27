@@ -46,7 +46,7 @@ def check_rds_backup_retention(tester):
 
     test.evaluate_samples(
         tester.exclusions,
-        failure_message=f"RDS instance(s) do not retain backups for at least {required_retention_days} days."
+        sample_description = "instance(s)"
     )
 
     return test

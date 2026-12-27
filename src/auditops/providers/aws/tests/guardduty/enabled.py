@@ -57,7 +57,7 @@ def check_guardduty_enabled(tester):
 
     test.evaluate_samples(
         tester.exclusions,
-        failure_message="region(s) do not have GuardDuty enabled."
+        sample_description="region(s)"
     )
 
     return test

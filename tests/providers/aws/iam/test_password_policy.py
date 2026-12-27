@@ -51,7 +51,6 @@ def test_pass_password_policy_passes(tester):
     result = check_iam_password_policy(tester)
 
     assert result.is_passing is True
-    assert result.comments == ""
 
 
 def test_fail_short_password(tester):

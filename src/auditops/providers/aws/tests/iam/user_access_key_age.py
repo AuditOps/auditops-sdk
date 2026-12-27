@@ -73,7 +73,7 @@ def check_iam_user_access_key_age(tester):
 
     test.evaluate_samples(
         tester.exclusions,
-        failure_message=f"IAM key(s) are active and over {max_age_days} days old."
+        sample_description="access key(s)"
     )
 
     return test

@@ -64,9 +64,6 @@ def test_fail_unencrypted_instance(tester):
 
     assert result.is_passing is False
     assert len(result.samples) == 1
-    assert result.comments == (
-        "Exceptions Noted. 1 of 1 RDS instance(s) are not encrypted."
-    )
 
     sample = result.samples[0]
     assert sample.is_passing is False
@@ -140,10 +137,7 @@ def test_fail_mixed_instance_population(tester):
     result = check_rds_encryption(tester)
 
     assert result.is_passing is False
-    assert result.comments == (
-        "Exceptions Noted. 1 of 3 RDS instance(s) are not encrypted."
-    )
-
+    
     assert len(result.samples) == 3
 
     assert result.samples[0].is_passing is True

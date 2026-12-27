@@ -64,7 +64,7 @@ def check_inspector_enabled(tester):
 
     test.evaluate_samples(
         tester.exclusions,
-        failure_message="region(s) do not have Amazon Inspector enabled."
+        sample_description = "region(s)"
     )
 
     return test
